@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Meus Vídeos — Mundu Academy{% endblock %}
+{% block page_title %}Meus Vídeos{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-6">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-2xl font-bold text-foreground">Meus Vídeos</h2>
+    <a href="/watch/upload/"
+       class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+      Enviar Vídeo
+    </a>
+  </div>
+
+  {% if videos|length == 0 %}
+  <div class="flex flex-col items-center justify-center py-16 text-center">
+    <svg class="text-muted-foreground mb-4" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+    <h3 class="text-lg font-semibold text-foreground mb-1">Nenhum vídeo ainda</h3>
+    <p class="text-sm text-muted-foreground mb-4">Envie seu primeiro vídeo para começar.</p>
+    <a href="/watch/upload/" class="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:opacity-90 transition-opacity">
+      Enviar Vídeo
+    </a>
+  </div>
+  {% else %}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for video in videos %}
+    <div class="bg-card border border-border rounded-xl overflow-hidden hover:shadow-lg transition-shadow">
+      <!-- Thumbnail -->
+      <div class="relative" style="aspect-ratio: 16/9;">
+        {% if video.thumbnail %}
+        <img src="{{ video.thumbnail }}" alt="{{ video.title }}" class="w-full h-full object-cover">
+        {% else %}
+        <div class="w-full h-full bg-muted flex items-center justify-center">
+          <svg class="text-muted-foreground" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+        </div>
+        {% endif %}
+
+        <!-- Status badge -->
+        {% if video.status == 'ready' %}
+        <span class="absolute top-2 right-2 px-2 py-0.5 bg-green-500/90 text-white text-xs rounded-full font-medium">Pronto</span>
+        {% elif video.status == 'processing' %}
+        <span class="absolute top-2 right-2 px-2 py-0.5 bg-yellow-500/90 text-white text-xs rounded-full font-medium">Processando</span>
+        {% elif video.status == 'error' %}
+        <span class="absolute top-2 right-2 px-2 py-0.5 bg-red-500/90 text-white text-xs rounded-full font-medium">Erro</span>
+        {% elif video.status == 'uploading' %}
+        <span class="absolute top-2 right-2 px-2 py-0.5 bg-blue-500/90 text-white text-xs rounded-full font-medium">Enviando</span>
+        {% endif %}
+
+        {% if video.duration %}
+        <span class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/70 text-white text-xs rounded font-mono">{{ video.duration_display }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Info -->
+      <div class="p-3">
+        <h3 class="font-semibold text-foreground text-sm truncate">{{ video.title }}</h3>
+        <p class="text-xs text-muted-foreground mt-0.5">{{ video.created_at.strftime('%d/%m/%Y %H:%M') }}</p>
+
+        {% if video.status == 'ready' %}
+        <a href="/watch/{{ video.id }}/"
+           class="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Assistir
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

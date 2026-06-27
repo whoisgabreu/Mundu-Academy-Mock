@@ -1,0 +1,327 @@
+{% extends "base.html" %}
+
+{% block title %}Mundu Academy - The Feed{% endblock %}
+{% block page_title %}The Feed{% endblock %}
+{% block main_class %}main-content-feed{% endblock %}
+
+{% block content %}
+
+<section class="feed-tiktok" id="feedTiktok">
+
+  <!-- ============ MODO REELS (default) ============ -->
+  <div class="feed-stream" id="feedStream">
+
+    <!-- Topbar fixa por cima do feed -->
+    <header class="feed-stream-topbar">
+      <div class="feed-mode-tabs">
+        <button class="feed-tab active" data-mode="reels">Para você</button>
+        <button class="feed-tab" data-mode="explore" onclick="openFeedSearch()">Explorar</button>
+      </div>
+      <button class="feed-search-fab" onclick="openFeedSearch()" aria-label="Buscar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+    </header>
+
+    {% for v in videos %}
+    <article class="feed-reel" data-cat="{{ v.category }}">
+      <!-- Frame com proporção de celular (9:16) -->
+      <div class="feed-reel-frame">
+        <div class="feed-reel-bg" data-bg="{{ v.thumbnail }}"></div>
+        <div class="feed-reel-shade"></div>
+
+        <button class="feed-reel-play" aria-label="Play">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+
+        <!-- Info bottom (dentro do frame) -->
+        <div class="feed-reel-info">
+          <span class="feed-reel-cat-pill">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            {{ v.category }} · {{ v.duration }}
+          </span>
+
+          <h2 class="feed-reel-title">{{ v.title }}</h2>
+
+          <div class="feed-reel-author-row">
+            <a href="/u/{{ v.author_handle }}" class="feed-reel-author-link">
+              <div class="feed-reel-avatar">{{ v.author[0] }}</div>
+              <div class="feed-reel-author-info">
+                <div class="reel-author-name">{{ v.author }}</div>
+                <div class="reel-author-role">{{ v.author_role }}</div>
+              </div>
+            </a>
+            <button class="reel-follow-btn" data-handle="{{ v.author_handle }}" data-following="false" onclick="toggleFollow(this)">
+              <span class="follow-state-out">+ Seguir</span>
+              <span class="follow-state-in">✓ Seguindo</span>
+            </button>
+          </div>
+
+          <div class="feed-reel-framework">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Framework: <strong>{{ v.framework }}</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar de ações (ao lado direito do frame, fora dele) -->
+      <aside class="feed-reel-actions">
+        <button class="reel-action-btn" aria-label="Curtir">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></svg>
+          <span>{{ v.likes }}</span>
+        </button>
+        <button class="reel-action-btn" aria-label="Comentar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>{{ v.comments }}</span>
+        </button>
+        <button class="reel-action-btn" aria-label="Salvar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          <span>{{ v.saves }}</span>
+        </button>
+        <button class="reel-action-btn" aria-label="Compartilhar na Guild" onclick="shareToGuild('video','{{ v.id }}','{{ v.title|e }}')">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><polyline points="9 8 12 11 15 8"/></svg>
+          <span>Share</span>
+        </button>
+        <button class="reel-action-btn quicknote" aria-label="Quick Note" onclick="openQuickNote('{{ v.title|e }}', '{{ v.framework|e }}')">
+          <span class="reel-quicknote-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </span>
+          <span class="reel-quicknote-xp">+{{ v.xp }}</span>
+        </button>
+      </aside>
+
+      <!-- Live activity badge (canto superior direito do frame) -->
+      {% if v.live_now and v.live_now > 0 %}
+      <div class="reel-live-badge" title="{{ v.live_now }} pessoas comentando agora">
+        <span class="reel-live-dot"></span>
+        <span>{{ v.live_now }} comentando</span>
+      </div>
+      {% endif %}
+
+      <!-- Comments preview (canto inferior, dentro do frame) -->
+      {% if v.comments_preview %}
+      <div class="reel-comments-preview">
+        {% for cm in v.comments_preview[:1] %}
+        <a href="/u/{{ cm.author_handle }}" class="reel-comment-bubble">
+          <span class="reel-comment-avatar">{{ cm.author_user.iniciais }}</span>
+          <div class="reel-comment-text">
+            <strong>u/{{ cm.author_user.handle }}</strong>
+            <span>{{ cm.text|truncate(80) }}</span>
+          </div>
+        </a>
+        {% endfor %}
+        <button class="reel-comment-see-all" onclick="showToast('Em breve: comentários inline')">
+          Ver todos os {{ v.comments }} comentários →
+        </button>
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+
+    <!-- Reel final: CTA Guild -->
+    <article class="feed-reel feed-reel-cta-end">
+      <div class="feed-reel-cta-content">
+        <div class="cta-eyebrow">Curou o que viu?</div>
+        <h2>A discussão acontece na <span>Guild</span></h2>
+        <p>Pegue um caso, defenda um ponto, saia com 3 hipóteses pra testar amanhã.</p>
+        <a href="/guild" class="cta-go-btn">
+          Ir para a Guild
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </article>
+
+    <!-- Hint de scroll -->
+    <div class="feed-scroll-hint" id="feedScrollHint">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      <span>Role para o próximo</span>
+    </div>
+  </div>
+
+  <!-- ============ MODO BUSCAR / EXPLORAR (overlay) ============ -->
+  <div class="feed-search-overlay" id="feedSearchOverlay">
+    <header class="feed-search-header">
+      <button class="feed-search-back" onclick="closeFeedSearch()" aria-label="Voltar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      </button>
+      <div class="feed-search-input-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" id="feedSearchInput" placeholder="Buscar tema, framework ou autor..." oninput="filterFeedSearch()">
+      </div>
+    </header>
+
+    <div class="feed-search-filters scrollbar-none">
+      <button class="feed-filter-chip active" data-cat="all">Todos</button>
+      <button class="feed-filter-chip" data-cat="Liderança">Liderança</button>
+      <button class="feed-filter-chip" data-cat="Empreendedorismo">Empreendedorismo</button>
+      <button class="feed-filter-chip" data-cat="Negócios">Negócios</button>
+      <button class="feed-filter-chip" data-cat="Soft Skills">Soft Skills</button>
+      <button class="feed-filter-chip" data-cat="Tech">Tech</button>
+    </div>
+
+    <div class="feed-search-grid" id="feedSearchGrid">
+      {% for v in videos %}
+      <article class="feed-card animate-fade-in-up" data-cat="{{ v.category }}" data-q="{{ v.title|lower }} {{ v.author|lower }} {{ v.framework|lower }} {{ v.category|lower }}">
+        <div class="feed-card-media">
+          <img src="{{ v.thumbnail }}" alt="{{ v.title }}" loading="lazy">
+          <div class="feed-card-overlay"></div>
+          <button class="feed-card-play" aria-label="Reproduzir">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+          <span class="feed-card-cat">{{ v.category }}</span>
+          <span class="feed-card-duration">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            {{ v.duration }}
+          </span>
+        </div>
+        <div class="feed-card-body">
+          <h3 class="feed-card-title">{{ v.title }}</h3>
+          <a href="/u/{{ v.author_handle }}" class="feed-card-author">
+            <div class="feed-card-avatar">{{ v.author[0] }}</div>
+            <div>
+              <div class="feed-card-author-name">{{ v.author }}</div>
+              <div class="feed-card-author-role">{{ v.author_role }}</div>
+            </div>
+          </a>
+          <div class="feed-card-framework">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>{{ v.framework }}</span>
+          </div>
+          <button class="feed-quicknote-btn" onclick="openQuickNote('{{ v.title|e }}', '{{ v.framework|e }}')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Quick Note <span class="feed-quicknote-xp">+{{ v.xp }} XP</span>
+          </button>
+        </div>
+      </article>
+      {% endfor %}
+
+      <div class="feed-search-empty" id="feedSearchEmpty" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <p>Nada encontrado. Tente outro termo ou categoria.</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Aplica thumbnails via background-image (evita Jinja em style="" inline)
+  document.querySelectorAll('[data-bg]').forEach(function(el){
+    el.style.backgroundImage = "url('" + el.dataset.bg + "')";
+  });
+
+  // === Search overlay ===
+  function openFeedSearch() {
+    var overlay = document.getElementById('feedSearchOverlay');
+    if (overlay) {
+      overlay.classList.add('open');
+      setTimeout(function(){
+        var input = document.getElementById('feedSearchInput');
+        if (input) input.focus();
+      }, 220);
+    }
+  }
+  function closeFeedSearch() {
+    var overlay = document.getElementById('feedSearchOverlay');
+    if (overlay) overlay.classList.remove('open');
+    // volta a aba pra "Para você"
+    document.querySelectorAll('.feed-tab').forEach(function(t){ t.classList.remove('active'); });
+    var first = document.querySelector('.feed-tab[data-mode="reels"]');
+    if (first) first.classList.add('active');
+  }
+  window.openFeedSearch = openFeedSearch;
+  window.closeFeedSearch = closeFeedSearch;
+
+  // === Filtro por categoria ===
+  document.querySelectorAll('.feed-search-filters .feed-filter-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('.feed-search-filters .feed-filter-chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      filterFeedSearch();
+    });
+  });
+
+  // === Filtro por busca + categoria ===
+  function filterFeedSearch() {
+    var inputEl = document.getElementById('feedSearchInput');
+    var q = (inputEl && inputEl.value || '').toLowerCase().trim();
+    var activeCatEl = document.querySelector('.feed-search-filters .feed-filter-chip.active');
+    var activeCat = activeCatEl ? activeCatEl.dataset.cat : 'all';
+    var visible = 0;
+    document.querySelectorAll('#feedSearchGrid .feed-card').forEach(function(card){
+      var cat = card.dataset.cat;
+      var text = card.dataset.q || '';
+      var catOk = activeCat === 'all' || cat === activeCat;
+      var qOk = !q || text.indexOf(q) !== -1;
+      var show = catOk && qOk;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    var empty = document.getElementById('feedSearchEmpty');
+    if (empty) empty.hidden = visible > 0;
+  }
+  window.filterFeedSearch = filterFeedSearch;
+
+  // === Fade do hint de scroll após primeiro scroll ===
+  (function(){
+    var stream = document.getElementById('feedStream');
+    var hint = document.getElementById('feedScrollHint');
+    if (!stream || !hint) return;
+    var hidden = false;
+    stream.addEventListener('scroll', function(){
+      if (hidden) return;
+      if (stream.scrollTop > 50) {
+        hint.style.opacity = '0';
+        hint.style.pointerEvents = 'none';
+        hidden = true;
+      }
+    }, { passive: true });
+  })();
+
+  // === Esc fecha o search overlay ===
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      var overlay = document.getElementById('feedSearchOverlay');
+      if (overlay && overlay.classList.contains('open')) closeFeedSearch();
+    }
+  });
+
+  // === Toggle follow no reel (não navega — só toggle visual + API) ===
+  function toggleFollow(btn) {
+    // Impede o click do botão de bubble pra cima (caso esteja dentro de link)
+    var handle = btn.dataset.handle;
+    var following = btn.dataset.following === 'true';
+    var next = !following;
+    btn.dataset.following = next ? 'true' : 'false';
+    btn.classList.toggle('is-following', next);
+    fetch('/api/follow/' + handle, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({following: next})
+    }).catch(function(){});
+    showToast(next ? 'Seguindo u/' + handle : 'Deixou de seguir u/' + handle);
+  }
+  window.toggleFollow = toggleFollow;
+
+  // === Compartilhar vídeo na Guild ===
+  function shareToGuild(sourceType, sourceId, title) {
+    fetch('/api/share-to-guild', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        source_type: sourceType,
+        source_id: sourceId,
+        community_slug: 'gestao-pessoas',
+      })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(){
+      showToast('🎉 "' + (title || 'Conteúdo') + '" compartilhado na Guild');
+    })
+    .catch(function(){ showToast('Erro ao compartilhar'); });
+  }
+  window.shareToGuild = shareToGuild;
+</script>
+{% endblock %}

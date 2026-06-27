@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Upload de Vídeo — Mundu Academy{% endblock %}
+{% block page_title %}Upload{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <div class="bg-card border border-border rounded-xl p-6">
+    <h2 class="text-xl font-bold text-foreground mb-1">Enviar Vídeo</h2>
+    <p class="text-sm text-muted-foreground mb-6">O vídeo será enviado direto para a nuvem e processado automaticamente em HLS.</p>
+
+    <form id="uploadForm" class="space-y-4">
+      {{ csrf_input(request) }}
+
+      <div>
+        <label class="block text-sm font-medium text-foreground mb-1">Título</label>
+        <input type="text" id="videoTitle" required
+               class="w-full px-3 py-2 bg-background border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+               placeholder="Nome do vídeo">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-foreground mb-1">Descrição</label>
+        <textarea id="videoDesc" rows="3"
+                  class="w-full px-3 py-2 bg-background border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="Descrição opcional"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-foreground mb-1">Arquivo de Vídeo</label>
+        <div id="dropZone"
+             class="border-2 border-dashed border-border rounded-xl p-8 text-center cursor-pointer hover:border-primary transition-colors">
+          <svg class="mx-auto mb-3 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          <p class="text-foreground font-medium">Arraste o vídeo aqui ou clique para selecionar</p>
+          <p class="text-xs text-muted-foreground mt-1">MP4, MOV, AVI, MKV — máx 5GB</p>
+          <input type="file" id="videoFile" accept="video/*" class="hidden">
+        </div>
+        <p id="fileName" class="text-sm text-muted-foreground mt-2 hidden"></p>
+      </div>
+
+      <!-- Progress -->
+      <div id="progressArea" class="hidden">
+        <div class="flex items-center justify-between text-sm mb-1">
+          <span class="text-foreground font-medium" id="progressLabel">Enviando...</span>
+          <span class="text-muted-foreground" id="progressPct">0%</span>
+        </div>
+        <div class="w-full bg-muted rounded-full h-2">
+          <div id="progressBar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn"
+              class="w-full py-2.5 px-4 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
+        Enviar Vídeo
+      </button>
+    </form>
+
+    <!-- Status pós-upload -->
+    <div id="statusArea" class="hidden mt-6 p-4 bg-muted/50 rounded-lg">
+      <div class="flex items-center gap-3">
+        <svg class="animate-spin h-5 w-5 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <div>
+          <p class="text-foreground font-medium" id="statusTitle">Processando vídeo...</p>
+          <p class="text-sm text-muted-foreground" id="statusDesc">Gerando qualidades HLS (720p, 480p). Isso pode levar alguns minutos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+  const form = document.getElementById('uploadForm');
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('videoFile');
+  const fileNameEl = document.getElementById('fileName');
+  const progressArea = document.getElementById('progressArea');
+  const progressBar = document.getElementById('progressBar');
+  const progressPct = document.getElementById('progressPct');
+  const progressLabel = document.getElementById('progressLabel');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusArea = document.getElementById('statusArea');
+  const statusTitle = document.getElementById('statusTitle');
+  const statusDesc = document.getElementById('statusDesc');
+
+  let selectedFile = null;
+
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-primary'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-primary'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('border-primary');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+  function handleFile(file) {
+    selectedFile = file;
+    fileNameEl.textContent = file.name + ' (' + (file.size / 1024 / 1024).toFixed(1) + ' MB)';
+    fileNameEl.classList.remove('hidden');
+  }
+
+  function getCookie(name) {
+    const val = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return val ? val.pop() : '';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!selectedFile) return alert('Selecione um arquivo de vídeo.');
+
+    submitBtn.disabled = true;
+    progressArea.classList.remove('hidden');
+
+    const resp = await fetch('/api/videos/upload/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken'),
+      },
+      body: JSON.stringify({
+        title: document.getElementById('videoTitle').value,
+        description: document.getElementById('videoDesc').value,
+        filename: selectedFile.name,
+        content_type: selectedFile.type || 'video/mp4',
+        file_size: selectedFile.size,
+      }),
+    });
+
+    if (!resp.ok) {
+      alert('Erro ao solicitar URL de upload.');
+      submitBtn.disabled = false;
+      progressArea.classList.add('hidden');
+      return;
+    }
+
+    const { video_id, upload_url } = await resp.json();
+
+    progressLabel.textContent = 'Enviando para a nuvem...';
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', upload_url);
+    xhr.setRequestHeader('Content-Type', selectedFile.type || 'video/mp4');
+
+    xhr.upload.addEventListener('progress', (ev) => {
+      if (ev.lengthComputable) {
+        const pct = Math.round(ev.loaded / ev.total * 100);
+        progressBar.style.width = pct + '%';
+        progressPct.textContent = pct + '%';
+      }
+    });
+
+    xhr.addEventListener('load', async () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        progressLabel.textContent = 'Upload concluído!';
+        progressBar.style.width = '100%';
+        progressPct.textContent = '100%';
+
+        await fetch('/api/videos/' + video_id + '/confirm/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') },
+        });
+
+        form.classList.add('hidden');
+        statusArea.classList.remove('hidden');
+        pollStatus(video_id);
+      } else {
+        alert('Erro no upload do arquivo.');
+        submitBtn.disabled = false;
+      }
+    });
+
+    xhr.addEventListener('error', () => {
+      alert('Erro de rede durante o upload.');
+      submitBtn.disabled = false;
+    });
+
+    xhr.send(selectedFile);
+  });
+
+  function pollStatus(videoId) {
+    const interval = setInterval(async () => {
+      const resp = await fetch('/api/videos/' + videoId + '/status/');
+      const data = await resp.json();
+
+      if (data.status === 'ready') {
+        clearInterval(interval);
+        statusTitle.textContent = 'Vídeo pronto!';
+        statusDesc.innerHTML = '<a href="/watch/' + videoId + '/" class="text-primary hover:underline font-medium">Assistir agora →</a>';
+      } else if (data.status === 'error') {
+        clearInterval(interval);
+        statusTitle.textContent = 'Erro no processamento';
+        statusDesc.textContent = 'Houve um problema ao processar o vídeo. Tente novamente.';
+      }
+    }, 5000);
+  }
+})();
+</script>
+{% endblock %}
